@@ -1,0 +1,211 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\renewcommand{\abstractname}{Kivonat}
+\renewcommand{\IEEEkeywordsname}{Kulcsszavak}
+\renewcommand{\refname}{Irodalomjegyz\'{e}k}
+\renewcommand{\figurename}{\'{A}bra}
+\renewcommand{\tablename}{T\'{A}BL\'{A}ZAT}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Labdar\'{u}g\'{o} kezd\H{o}csapat kombinatorikus optimaliz\'{a}l\'{a}sa saj\'{a}t fejleszt\'{e}s\H{u} genetikus algoritmussal}
+
+\author{\IEEEauthorblockN{Kiss Bal\'{a}zs (Neptun-k\'{o}d: GH044N)}
+\IEEEauthorblockA{\textit{Gazdas\'{a}gtudom\'{a}nyi Kar, Gazdas\'{a}gi adatelemz\'{e}s szak} \\
+\textit{Miskolci Egyetem}\\
+Miskolc, Magyarorsz\'{a}g \\
+Neptun: GH044N}
+}
+
+\maketitle
+
+\begin{abstract}
+A modern sportanalitik\'{a}ban kiemelt jelent\H{o}s\'{e}ggel b\'{i}r a j\'{a}t\'{e}koskeret k\"{o}lts\'{e}ghat\'{e}kony, adatalap\'{u} \"{o}ssze\'{a}ll\'{i}t\'{a}sa. Jelen tanulm\'{a}ny egy t\"{o}bbdimenzi\'{o}s, korl\'{a}tozott kombinatorikus optimaliz\'{a}l\'{a}si feladat megold\'{a}s\'{a}t mutatja be egy teljesen null\'{a}r\'{o}l, k\"{u}ls\H{o} evol\'{u}ci\'{o}s k\"{o}nyvt\'{a}rak mell\H{o}z\'{e}s\'{e}vel implement\'{a}lt genetikus algoritmus seg\'{i}ts\'{e}g\'{e}vel. A vizsg\'{a}lt probl\'{e}ma sor\'{a}n egy 60 f\H{o}s j\'{a}t\'{e}kosadatb\'{a}zisb\'{o}l kell kiv\'{a}lasztani egy 1--4--4--2-es hadrendnek megfelel\H{o} kezd\H{o} tizenegyet \'{u}gy, hogy a csapat \"{o}sszes\'{i}tett v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nyindexe maxim\'{a}lis legyen, mik\"{o}zben az \'{a}tigazol\'{a}si k\"{o}lts\'{e}gek nem haladj\'{a}k meg a 100 milli\'{o} eur\'{o}s k\"{o}lts\'{e}gvet\'{e}si keretet. A dolgozat r\'{e}szletesen ismerteti a sportanalitikai t\'{e}ma saj\'{a}toss\'{a}gait, a probl\'{e}ma matematikai formaliz\'{a}l\'{a}s\'{a}t \'{e}s a b\"{u}ntet\H{o}f\"{u}ggv\'{e}nnyel ell\'{a}tott fitnesz f\"{u}ggv\'{e}nyt, valamint a genetikus oper\'{a}torok (versenyszelekci\'{o}, poz\'{i}ci\'{o}\H{o}rz\H{o} keresztez\'{e}s, g\'{e}nmut\'{a}ci\'{o}, elitizmus) fel\'{e}p\'{i}t\'{e}s\'{e}t. N\'{e}gy elt\'{e}r\H{o} hiperparam\'{e}ter-konfigur\'{a}ci\'{o} t\"{o}bb f\"{u}ggetlen futtat\'{a}s\'{a}val elemezz\"{u}k a popul\'{a}ci\'{o}m\'{e}ret \'{e}s a mut\'{a}ci\'{o}s r\'{a}ta hat\'{a}s\'{a}t a konvergenciasebess\'{e}gre \'{e}s a megold\'{a}sok stabilit\'{a}s\'{a}ra.
+\end{abstract}
+
+\begin{IEEEkeywords}
+genetikus algoritmus, sportanalitika, kombinatorikus optimaliz\'{a}l\'{a}s, h\'{a}tizs\'{a}k-probl\'{e}ma, evol\'{u}ci\'{o}s sz\'{a}m\'{i}t\'{a}sok
+\end{IEEEkeywords}
+
+\section{Bevezet\'{e}s}
+A professzion\'{a}lis labdar\'{u}g\'{a}sban az elm\'{u}lt \'{e}vtizedben v\'{e}gbement adatrobban\'{a}s alapjaiban alak\'{i}totta \'{a}t a klubok j\'{a}t\'{e}kos-megfigyel\'{e}si (scouting) \'{e}s kerettervez\'{e}si folyamatait \cite{b1}. A hagyom\'{a}nyos, szubjekt\'{i}v megfigyel\'{e}sre \'{e}p\"{u}l\H{o} d\"{o}nt\'{e}shozatalt ma m\'{a}r olyan \"{o}sszetett teljes\'{i}tm\'{e}nymetrik\'{a}k eg\'{e}sz\'{i}tik ki, mint a v\'{a}rhat\'{o} g\'{o}lok ($xG$), a v\'{a}rhat\'{o} g\'{o}lpasszok ($xA$) vagy a labdakihozatali hat\'{e}konys\'{a}g. A sportvezet\H{o}k \'{e}s adatelemz\H{o}k sz\'{a}m\'{a}ra az egyik legfontosabb strat\'{e}giai kih\'{i}v\'{a}s az \'{u}gynevezett keret-optimaliz\'{a}l\'{a}si probl\'{e}ma: hogyan \'{a}ll\'{i}that\'{o} \"{o}ssze a lehet\H{o} legnagyobb v\'{a}rhat\'{o} sportteljes\'{i}tm\'{e}nyt ny\'{u}jt\'{o} csapat egy szigor\'{u}an r\"{o}gz\'{i}tett p\'{e}nz\"{u}gyi k\"{o}lts\'{e}gvet\'{e}si korl\'{a}t mellett \cite{b2}.
+
+Matematikai szempontb\'{o}l ez a feladat a t\"{o}bbv\'{a}laszt\'{a}sos, t\"{o}bbdimenzi\'{o}s h\'{a}tizs\'{a}k-probl\'{e}ma (Multiple-Choice Multidimensional Knapsack Problem, MCMKP) egy speci\'{a}lis esete, amely az NP-neh\'{e}z kombinatorikus optimaliz\'{a}l\'{a}si feladatok oszt\'{a}ly\'{a}ba tartozik \cite{b3}. M\'{e}g egy viszonylag sz\H{u}k, 60 f\H{o}s j\'{a}t\'{e}kos\'{a}llom\'{a}ny eset\'{e}n is, ha 1 kapust, 4 v\'{e}d\H{o}t, 4 k\"{o}z\'{e}pp\'{a}ly\'{a}st \'{e}s 2 csat\'{a}rt kell kiv\'{a}lasztanunk, a lehets\'{e}ges form\'{a}ci\'{o}helyes csapat\"{o}ssze\'{a}ll\'{i}t\'{a}sok sz\'{a}ma:
+\begin{equation}
+\binom{10}{1} \cdot \binom{20}{4} \cdot \binom{18}{4} \cdot \binom{12}{2} = 10 \cdot 4845 \cdot 3060 \cdot 66 \approx 9{,}78 \cdot 10^9.
+\label{eq_comb}
+\end{equation}
+A k\"{o}zel t\'{i}zmilli\'{a}rd lehets\'{e}ges kombin\'{a}ci\'{o} teljes k\"{o}r\H{u} (brute-force) ki\'{e}rt\'{e}kel\'{e}se val\'{o}s idej\H{u} d\"{o}nt\'{e}st\'{a}mogat\'{a}si rendszerekben, illetve nagyobb (t\"{o}bb ezer f\H{o}s) adatb\'{a}zisok eset\'{e}n sz\'{a}m\'{i}t\'{a}sig\'{e}ny szempontj\'{a}b\'{o}l kivitelezhetetlen. A metaheurisztikus elj\'{a}r\'{a}sok, k\"{u}l\"{o}n\"{o}sen a genetikus algoritmusok (GA), hat\'{e}konyan k\'{e}pesek felt\'{e}rk\'{e}pezni az ilyen hatalmas keres\'{e}si tereket, \'{e}s r\"{o}vid fut\'{a}si id\H{o} alatt glob\'{a}lis optimumhoz k\"{o}zeli, megb\'{i}zhat\'{o} megold\'{a}sokat szolg\'{a}ltatnak \cite{b4, b5}.
+
+\section{A kiv\'{a}lasztott t\'{e}ma jellemz\H{o}i}
+A sportanalitikai csapat\"{o}ssze\'{a}ll\'{i}t\'{a}si probl\'{e}ma sz\'{a}mos olyan egyedi struktur\'{a}lis jellemz\H{o}vel rendelkezik, amelyek megk\"{u}l\"{o}nb\"{o}ztetik az egyszer\H{u} skal\'{a}ris optimaliz\'{a}l\'{a}si feladatokt\'{o}l:
+\begin{itemize}
+\item \textbf{Taktikai form\'{a}ci\'{o}k\"{o}t\"{o}tts\'{e}g:} A labdar\'{u}g\'{a}sban a j\'{a}t\'{e}kosok nem tetsz\H{o}legesen cser\'{e}lhet\H{o}k fel egym\'{a}ssal; a csapatnak meg kell felelnie egy el\H{o}re r\"{o}gz\'{i}tett hadrendnek. Jelen vizsg\'{a}latban a klasszikus 1--4--4--2-es fel\'{a}ll\'{a}st alkalmazzuk, amely pontosan 1 kapust (GK), 4 v\'{e}d\H{o}t (DEF), 4 k\"{o}z\'{e}pp\'{a}ly\'{a}st (MID) \'{e}s 2 t\'{a}mad\'{o}t (FWD) k\"{o}vetel meg.
+\item \textbf{K\"{o}lts\'{e}gvet\'{e}si sz\H{u}k\"{o}ss\'{e}g \'{e}s \'{a}r-\'{e}rt\'{e}k ar\'{a}ny:} A j\'{a}t\'{e}kosok piaci \'{a}tigazol\'{a}si \'{a}ra ($c_i$) \'{e}s v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nyindexe ($p_i$) k\"{o}z\"{o}tt pozit\'{i}v, de nem determinisztikus korrel\'{a}ci\'{o} \'{a}ll fenn. A piacon l\'{e}teznek \'{u}gynevezett ,,alul\'{e}rt\'{e}kelt'' j\'{a}t\'{e}kosok (magas teljes\'{i}tm\'{e}ny viszonylag alacsony \'{a}ron), valamint ,,t\'{u}l\'{a}razott'' szt\'{a}rj\'{a}t\'{e}kosok. Az algoritmus feladata ezen piaci hat\'{e}konytalans\'{a}gok felismer\'{e}se \'{e}s kihaszn\'{a}l\'{a}sa.
+\item \textbf{Ism\'{e}tl\H{o}d\'{e}smentess\'{e}g:} Egy adott j\'{a}t\'{e}kos a val\'{o}s\'{a}gban csak egyetlen poz\'{i}ci\'{o}ban szerepelhet a kezd\H{o}csapatban, \'{i}gy a kiv\'{a}lasztott 11 elem\H{u} halmaznak szigor\'{u}an diszjunkt elemekb\H{o}l kell \'{a}llnia.
+\end{itemize}
+
+A vizsg\'{a}lathoz egy 60 f\H{o}s, realisztikus statisztikai eloszl\'{a}s\'{u} j\'{a}t\'{e}kosadatb\'{a}zist gener\'{a}ltunk r\"{o}gz\'{i}tett v\'{e}letlensz\'{a}m-mag ($seed=42$) mellett. Az adatb\'{a}zis 10 kapust, 20 v\'{e}d\H{o}t, 18 k\"{o}z\'{e}pp\'{a}ly\'{a}st \'{e}s 12 csat\'{a}rt tartalmaz. Minden j\'{a}t\'{e}koshoz tartozik egy \'{a}tigazol\'{a}si k\"{o}lts\'{e}g (1,5 \'{e}s 27,0 milli\'{o} EUR k\"{o}z\"{o}tt) \'{e}s egy aggreg\'{a}lt v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nyindex ($xPerf$, 30 \'{e}s 112 pont k\"{o}z\"{o}tt), amely az elv\'{a}rt g\'{o}lok, g\'{o}lpasszok \'{e}s v\'{e}dekez\H{o} akci\'{o}k s\'{u}lyozott \"{o}sszeg\'{e}t reprezent\'{a}lja. A szimul\'{a}lt adatb\'{a}zis k\'{e}pess\'{e}g-eloszl\'{a}s\'{a}t B\'{e}ta-eloszl\'{a}ssal ($\alpha=2{,}2; \beta=2{,}8$) modellezt\"{u}k, amely h\H{u}en t\"{u}kr\"{o}zi a val\'{o}s futballpiac piramisszer\H{u} szerkezet\'{e}t: kevesebb a kiemelked\H{o}en dr\'{a}ga vil\'{a}gszt\'{a}r, \'{e}s nagyobb sz\'{a}mban fordulnak el\H{o} az \'{a}tlagos vagy j\'{o} \'{a}r-\'{e}rt\'{e}k ar\'{a}ny\'{u} k\"{o}z\'{e}pkateg\'{o}ri\'{a}s j\'{a}t\'{e}kosok.
+
+\section{A probl\'{e}ma matematikai formaliz\'{a}l\'{a}sa}
+Legyen $P = \{1, 2, \dots, N\}$ a rendelkez\'{e}sre \'{a}ll\'{o} j\'{a}t\'{e}kosok halmaza ($N = 60$), amely n\'{e}gy diszjunkt poszt-r\'{e}szhalmazra bomlik:
+\begin{equation}
+P = P_{\text{GK}} \cup P_{\text{DEF}} \cup P_{\text{MID}} \cup P_{\text{FWD}}.
+\label{eq_sets}
+\end{equation}
+Minden $i \in P$ j\'{a}t\'{e}koshoz hozz\'{a}rendel\"{u}nk egy $x_i \in \{0, 1\}$ bin\'{a}ris d\"{o}nt\'{e}si v\'{a}ltoz\'{o}t, amelynek \'{e}rt\'{e}ke $1$, ha az $i$-edik j\'{a}t\'{e}kos beker\"{u}l a kezd\H{o}csapatba, \'{e}s $0$ egy\'{e}bk\'{e}nt. A c\'{e}lf\"{u}ggv\'{e}ny a csapat \"{o}sszes\'{i}tett v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nyindex\'{e}nek maximaliz\'{a}l\'{a}sa:
+\begin{equation}
+\max Z(x) = \sum_{i=1}^{N} p_i x_i
+\label{eq_obj}
+\end{equation}
+az al\'{a}bbi korl\'{a}toz\'{o} felt\'{e}telek mellett:
+\begin{align}
+\sum_{i=1}^{N} c_i x_i &\leq B, \label{eq_budget} \\
+\sum_{i \in P_k} x_i &= R_k, \quad \forall k \in \{\text{GK}, \text{DEF}, \text{MID}, \text{FWD}\}, \label{eq_form} \\
+x_i &\in \{0, 1\}, \quad \forall i \in P, \label{eq_bin}
+\end{align}
+ahol $B = 100{,}0$ milli\'{o} EUR a maxim\'{a}lis k\"{o}lts\'{e}gvet\'{e}si keret, $R_{\text{GK}} = 1$, $R_{\text{DEF}} = 4$, $R_{\text{MID}} = 4$ \'{e}s $R_{\text{FWD}} = 2$ pedig a form\'{a}ci\'{o}s k\"{o}vetelm\'{e}nyek.
+
+\subsection{A fitnesz f\"{u}ggv\'{e}ny kialak\'{i}t\'{a}sa}
+A korl\'{a}tozott optimaliz\'{a}l\'{a}si feladat kezel\'{e}s\'{e}re k\"{u}ls\H{o} b\"{u}ntet\H{o}f\"{u}ggv\'{e}nyes (penalty function) megk\"{o}zel\'{i}t\'{e}st alkalmazunk \cite{b6}. Mivel a genetikus oper\'{a}torainkat \'{u}gy tervezt\"{u}k meg, hogy a form\'{a}ci\'{o}s felt\'{e}tel \eqref{eq_form} \'{e}s az egyedis\'{e}g minden gener\'{a}ci\'{o}ban automatikusan teljes\"{u}lj\"{o}n, a fitnesz f\"{u}ggv\'{e}nynek kiz\'{a}r\'{o}lag a k\"{o}lts\'{e}gvet\'{e}si korl\'{a}t \eqref{eq_budget} megs\'{e}rt\'{e}s\'{e}t kell szankcion\'{a}lnia. Egy $S$ jel\"{o}lt csapat fitnesz \'{e}rt\'{e}ke:
+\begin{equation}
+F(S) = \sum_{i \in S} p_i - \lambda \cdot \left( \max\left(0, \sum_{i \in S} c_i - B\right) \right)^{1{,}5},
+\label{eq_fitness}
+\end{equation}
+ahol $\lambda = 25{,}0$ a b\"{u}ntet\'{e}si s\'{u}lyt\'{e}nyez\H{o}. Az $1{,}5$-"{o}s hatv\'{a}nykitev\H{o} biztos\'{i}tja, hogy a kism\'{e}rt\'{e}k\H{u} k\"{o}lts\'{e}gt\'{u}ll\'{e}p\'{e}s fokozatos (nemline\'{a}ris) levon\'{a}ssal j\'{a}rjon, \'{i}gy az algoritmus a keres\'{e}si t\'{e}r hat\'{a}r\'{a}n (a k\"{o}lts\'{e}gvet\'{e}si korl\'{a}t k\"{o}zel\'{e}ben) is hat\'{e}konyan tudjon navig\'{a}lni an\'{e}lk\"{u}l, hogy azonnal megsemmis\'{i}ten\'{e} a nagy potenci\'{a}llal rendelkez\H{o} egyedeket. A nem megengedett ($C(S) > B$) megold\'{a}sok ugyanakkor minden esetben alacsonyabb fitneszt kapnak a k\"{o}zeli megengedett megold\'{a}sokn\'{a}l.
+
+\section{A genetikus algoritmus megval\'{o}s\'{i}t\'{a}sa}
+A programot teljes eg\'{e}sz\'{e}ben Python nyelven, k\"{u}ls\H{o} genetikus algoritmus k\"{o}nyvt\'{a}rak (pl. DEAP, PyGAD) haszn\'{a}lata n\'{e}lk\"{u}l val\'{o}s\'{i}tottuk meg, kiz\'{a}r\'{o}lag a standard \texttt{random} modulra \'{e}s numerikus t\"{o}mbm\H{u}veletekre t\'{a}maszkodva.
+
+\subsection{Kromosz\'{o}ma-reprezent\'{a}ci\'{o} \'{e}s inicializ\'{a}l\'{a}s}
+A bin\'{a}ris vektoros \'{a}br\'{a}zol\'{a}s helyett kompakt, 11 elem\H{u} eg\'{e}sz sz\'{a}mokb\'{o}l (j\'{a}t\'{e}kos-azonos\'{i}t\'{o}kb\'{o}l) \'{a}ll\'{o} kromosz\'{o}ma-k\'{o}dol\'{a}st alkalmaztunk:
+\begin{equation}
+C = [g_1 \mid d_1, d_2, d_3, d_4 \mid m_1, m_2, m_3, m_4 \mid f_1, f_2],
+\label{eq_chrom}
+\end{equation}
+ahol az els\H{o} g\'{e}n a kapus, a k\"{o}vetkez\H{o} n\'{e}gy a v\'{e}d\H{o}k, a k\"{o}vetkez\H{o} n\'{e}gy a k\"{o}z\'{e}pp\'{a}ly\'{a}sok, az utols\'{o} kett\H{o} pedig a csat\'{a}rok index\'{e}t t\'{a}rolja. Ez a reprezent\'{a}ci\'{o} drasztikusan cs\"{o}kkenti a keres\'{e}si teret, mivel eleve kiz\'{a}rja a form\'{a}ci\'{o}t s\'{e}rt\H{o} egyedek l\'{e}trej\"{o}tt\'{e}t. A kezdeti popul\'{a}ci\'{o} egyedeit posztonk\'{e}nti visszatev\'{e}s n\'{e}lk\"{u}li v\'{e}letlen mintav\'{e}telez\'{e}ssel (\texttt{random.sample}) \'{a}ll\'{i}tjuk el\H{o}.
+
+\subsection{Evol\'{u}ci\'{o}s oper\'{a}torok}
+\begin{enumerate}
+\item \textbf{Versenyszelekci\'{o} (Tournament Selection):} Minden sz\"{u}l\H{o} kiv\'{a}laszt\'{a}s\'{a}hoz $k = 3$ v\'{e}letlenszer\H{u} egyedet emel\"{u}nk ki a popul\'{a}ci\'{o}b\'{o}l, \'{e}s k\"{o}z\"{u}l\"{u}k a legmagasabb fitnesz \'{e}rt\'{e}k\H{u} egyed jut tov\'{a}bb. Ez a m\'{o}dszer szab\'{a}lyozott szelekci\'{o}s nyom\'{a}st biztos\'{i}t \'{e}s elker\"{u}li a korai konvergenci\'{a}t \cite{b5}.
+\item \textbf{Poz\'{i}ci\'{o}\H{o}rz\H{o} blokk-keresztez\'{e}s (Position-Preserving Crossover):} A $P_c$ keresztez\'{e}si val\'{o}sz\'{i}n\H{u}s\'{e}g mellett a k\'{e}t sz\"{u}l\H{o} kromosz\'{o}m\'{a}j\'{a}t a n\'{e}gy posztblokk ment\'{e}n (GK, DEF, MID, FWD) v\'{a}gjuk sz\'{e}t. Minden egyes posztblokkot $0{,}5$ val\'{o}sz\'{i}n\H{u}s\'{e}ggel cser\'{e}l\"{u}nk meg a k\'{e}t sz\"{u}l\H{o} k\"{o}z\"{o}tt. Mivel a csere teljes posztblokkokat \'{e}rint, az ut\'{o}dok garant\'{a}ltan \'{e}rv\'{e}nyesek maradnak (nem keletkezik duplik\'{a}lt j\'{a}t\'{e}kos \'{e}s nem borul fel az 1--4--4--2-es szerkezet).
+\item \textbf{G\'{e}nszint\H{u} mut\'{a}ci\'{o}:} Az ut\'{o}dok minden egyes g\'{e}nhely\'{e}n $P_m$ mut\'{a}ci\'{o}s r\'{a}t\'{a}val v\'{e}grehajtunk egy cser\'{e}t: az adott poz\'{i}ci\'{o}hoz tartoz\'{o}, de a csapatban m\'{e}g nem szerepl\H{o} j\'{a}t\'{e}kosok halmaz\'{a}b\'{o}l v\'{e}letlenszer\H{u}en v\'{a}lasztunk egy \'{u}j j\'{a}t\'{e}kost.
+\item \textbf{Elitizmus:} A legjobb $E = 2$ egyed m\'{o}dos\'{i}t\'{a}s n\'{e}lk\"{u}l, k\"{o}zvetlen\"{u}l \"{o}r\"{o}kl\H{o}dik \'{a}t a k\"{o}vetkez\H{o} gener\'{a}ci\'{o}ba, \'{i}gy a popul\'{a}ci\'{o} addigi legjobb fitnesz \'{e}rt\'{e}ke monoton n\"{o}vekv\H{o} marad.
+\end{enumerate}
+
+\section{Eredm\'{e}nyek \'{e}s param\'{e}ter\'{e}rz\'{e}kenys\'{e}gi vizsg\'{a}lat}
+Az algoritmus teljes\'{i}tm\'{e}ny\'{e}nek \'{e}s robusztuss\'{a}g\'{a}nak felm\'{e}r\'{e}s\'{e}re n\'{e}gy k\"{u}l\"{o}nb\"{o}z\H{o} param\'{e}ter-konfigur\'{a}ci\'{o}t vizsg\'{a}ltunk meg, r\"{o}gz\'{i}tett $G = 150$ gener\'{a}ci\'{o}sz\'{a}m mellett. A sztochasztikus ingadoz\'{a}sok kisz\H{u}r\'{e}se \'{e}rdek\'{e}ben minden be\'{a}ll\'{i}t\'{a}st 5 f\"{u}ggetlen v\'{e}letlensz\'{a}m-sorozattal futtattunk le. A k\'{i}s\'{e}rletek \"{o}sszes\'{i}tett eredm\'{e}nyeit az \ref{tab_exp}. t\'{a}bl\'{a}zat foglalja \"{o}ssze.
+
+\begin{table}[htbp]
+\caption{K\"{u}l\"{o}nb\"{o}z\H{o} hiperparam\'{e}ter-be\'{a}ll\'{i}t\'{a}sok \"{o}sszehasonl\'{i}t\'{a}sa (5 futtat\'{a}s \'{a}tlaga)}
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Konfigur\'{a}ci\'{o}} & \textbf{Max. $xPerf$} & \textbf{\'{A}tlag $\pm$ Sz\'{o}r\'{a}s} & \textbf{\'{A}tl. k\"{o}lts\'{e}g} \\
+\hline
+K\'{i}s\'{e}rlet 1 ($N=20, P_m=0{,}01$) & 788,50 & $772{,}29 \pm 9{,}93$ & 99,25 M \\
+\hline
+K\'{i}s\'{e}rlet 2 ($N=50, P_m=0{,}05$) & 786,54 & $781{,}47 \pm 3{,}99$ & 99,70 M \\
+\hline
+K\'{i}s\'{e}rlet 3 ($N=100, P_m=0{,}08$) & \textbf{788,50} & $\mathbf{786{,}92 \pm 1{,}33}$ & 99,62 M \\
+\hline
+K\'{i}s\'{e}rlet 4 ($N=100, P_m=0{,}25$) & 783,30 & $778{,}66 \pm 3{,}96$ & 99,75 M \\
+\hline
+\end{tabular}
+\label{tab_exp}
+\end{center}
+\end{table}
+
+Az \ref{tab_exp}. t\'{a}bl\'{a}zat \'{e}s az \ref{fig_conv}. \'{a}bra alapj\'{a}n egy\'{e}rtelm\H{u}en megfigyelhet\H{o} a popul\'{a}ci\'{o}m\'{e}ret ($N$) \'{e}s a mut\'{a}ci\'{o}s r\'{a}ta ($P_m$) hat\'{a}sa a keres\'{e}si folyamatra:
+\begin{itemize}
+\item A kis popul\'{a}ci\'{o}m\'{e}ret \'{e}s alacsony mut\'{a}ci\'{o}s r\'{a}ta mellett (K\'{i}s\'{e}rlet 1) az algoritmus gyakran lok\'{a}lis optimumban ragad, amit a magas ($9{,}93$ pontos) sz\'{o}r\'{a}s is igazol.
+\item A kiegyens\'{u}lyozott be\'{a}ll\'{i}t\'{a}s (K\'{i}s\'{e}rlet 3: $N=100, P_m=0{,}08$) \'{e}rte el a legmagasabb \'{a}tlagos teljes\'{i}tm\'{e}nyt ($786{,}92$ pont) a legkisebb sz\'{o}r\'{a}s ($1{,}33$ pont) mellett, jellemz\H{o}en m\'{a}r a 30--40. gener\'{a}ci\'{o} k\"{o}rny\'{e}k\'{e}n megtal\'{a}lva a glob\'{a}lis optimumot ($788{,}50$ pont).
+\item A t\'{u}l magas mut\'{a}ci\'{o}s r\'{a}ta (K\'{i}s\'{e}rlet 4: $P_m=0{,}25$) v\'{e}letlenszer\H{u} bolyong\'{a}ss\'{a} alak\'{i}tja a keres\'{e}st, ami rontja a finomhangol\'{a}si k\'{e}pess\'{e}get.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.96\columnwidth]{fig1_convergence.png}}
+\caption{A legjobb fitnesz \'{e}rt\'{e}k alakul\'{a}sa a gener\'{a}ci\'{o}k f\"{u}ggv\'{e}ny\'{e}ben a n\'{e}gy vizsg\'{a}lt param\'{e}ter-konfigur\'{a}ci\'{o} eset\'{e}n.}
+\label{fig_conv}
+\end{figure}
+
+A \ref{fig_div}. \'{a}bra a popul\'{a}ci\'{o} \'{a}tlagos fitnesz\'{e}nek dinamik\'{a}j\'{a}t szeml\'{e}lteti az optim\'{a}lis ($P_m=0{,}08$) \'{e}s a t\'{u}lmut\'{a}lt ($P_m=0{,}25$) konfigur\'{a}ci\'{o} \"{o}sszehasonl\'{i}t\'{a}s\'{a}ban. J\'{o}l l\'{a}that\'{o}, hogy magas mut\'{a}ci\'{o}s r\'{a}ta mellett a popul\'{a}ci\'{o} \'{a}tlagos fitnesze jelent\H{o}sen alacsonyabb s\'{a}vban (100--370 pont k\"{o}z\"{o}tt) ingadozik a gyakori k\"{o}lts\'{e}gvet\'{e}s-t\'{u}ll\'{e}p\'{e}si b\"{u}ntet\'{e}sek miatt.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.96\columnwidth]{fig2_diversity.png}}
+\caption{A legjobb \'{e}s az \'{a}tlagos popul\'{a}ci\'{o}s fitnesz \"{o}sszevet\'{e}se norm\'{a}l ($P_m=0{,}08$) \'{e}s magas ($P_m=0{,}25$) mut\'{a}ci\'{o}s r\'{a}ta mellett.}
+\label{fig_div}
+\end{figure}
+
+\subsection{Az optim\'{a}lis kezd\H{o}csapat elemz\'{e}se}
+A K\'{i}s\'{e}rlet 3 \'{a}ltal megtal\'{a}lt glob\'{a}lis optimum ($788{,}50$ v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nypont, $99{,}51$ milli\'{o} EUR \"{o}sszk\"{o}lts\'{e}g, azaz $99{,}51\%$-os k\"{o}lts\'{e}gvet\'{e}s-kihaszn\'{a}lts\'{a}g) r\'{e}szletes \"{o}sszet\'{e}tel\'{e}t a \ref{tab_squad}. t\'{a}bl\'{a}zat mutatja be.
+
+\begin{table}[htbp]
+\caption{A genetikus algoritmus \'{a}ltal kiv\'{a}lasztott optim\'{a}lis 1--4--4--2 kezd\H{o}csapat}
+\begin{center}
+\begin{tabular}{|l|l|c|c|}
+\hline
+\textbf{Poszt} & \textbf{J\'{a}t\'{e}kos neve} & \textbf{K\"{o}lts\'{e}g (M EUR)} & \textbf{$xPerf$ (pont)} \\
+\hline
+GK & Adam Dubois & 6,87 & 63,25 \\
+\hline
+DEF & Gabor Molnar & 6,42 & 58,26 \\
+\hline
+DEF & Mate Toth & 11,32 & 78,21 \\
+\hline
+DEF & Roland Fekete & 7,47 & 64,21 \\
+\hline
+DEF & Kornel Nemeth & 11,33 & 80,68 \\
+\hline
+MID & Mate Szabo & 11,23 & 77,44 \\
+\hline
+MID & Leon Molnar & 6,13 & 66,34 \\
+\hline
+MID & Oliver Simon & 5,27 & 68,22 \\
+\hline
+MID & Sandor Farkas & 15,68 & 93,29 \\
+\hline
+FWD & Henrik Varga & 7,22 & 64,45 \\
+\hline
+FWD & Luka Varga & 10,57 & 74,15 \\
+\hline
+\textbf{\"{O}ssz.} & \textbf{11 j\'{a}t\'{e}kos} & \textbf{99,51 / 100,00} & \textbf{788,50} \\
+\hline
+\end{tabular}
+\label{tab_squad}
+\end{center}
+\end{table}
+
+A \ref{fig_players}. \'{a}bra vizu\'{a}lisan is igazolja az algoritmus gazdas\'{a}gi racionalit\'{a}s\'{a}t: a kiv\'{a}lasztott 11 j\'{a}t\'{e}kos (piros pontok) szisztematikusan a pontfelh\H{o} fels\H{o}, Pareto-hat\'{e}kony perem\'{e}n helyezkedik el, elker\"{u}lve a t\'{u}l\'{a}razott szt\'{a}rokat (20 milli\'{o} EUR feletti j\'{a}t\'{e}kosok) \'{e}s maximaliz\'{a}lva az egys\'{e}gnyi t\H{o}k\'{e}re jut\'{o} v\'{a}rhat\'{o} teljes\'{i}tm\'{e}nyt.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.96\columnwidth]{fig3_players.png}}
+\caption{A 60 f\H{o}s j\'{a}t\'{e}kosadatb\'{a}zis k\"{o}lts\'{e}g--teljes\'{i}tm\'{e}ny eloszl\'{a}sa \'{e}s a GA \'{a}ltal kiv\'{a}lasztott optim\'{a}lis kezd\H{o}csapat.}
+\label{fig_players}
+\end{figure}
+
+\section{\"{O}sszegz\'{e}s}
+A munka sor\'{a}n sikeresen megval\'{o}s\'{i}tottunk egy k\"{u}ls\H{o} k\"{o}nyvt\'{a}rakt\'{o}l mentes genetikus algoritmust a labdar\'{u}g\'{o} kezd\H{o}csapatok k\"{o}lts\'{e}gvet\'{e}si korl\'{a}tos optimaliz\'{a}l\'{a}s\'{a}ra. A poz\'{i}ci\'{o}\H{o}rz\H{o} blokk-keresztez\'{e}s \'{e}s a nemline\'{a}ris b\"{u}ntet\H{o}f\"{u}ggv\'{e}ny kombin\'{a}ci\'{o}ja lehet\H{o}v\'{e} tette, hogy az algoritmus a k\"{o}zel t\'{i}zmilli\'{a}rdos kombinatorikus keres\'{e}si t\'{e}rb\H{o}l kevesebb mint 150 gener\'{a}ci\'{o} alatt stabilan azonos\'{i}tsa a k\"{o}lts\'{e}ghat\'{e}kony, Pareto-optim\'{a}lis keretet. A k\'{e}s\H{o}bbiekben a modell tov\'{a}bbfejleszthet\H{o} cserepad-optimaliz\'{a}l\'{a}ssal, s\'{e}r\"{u}l\'{e}si kock\'{a}zatok kezel\'{e}s\'{e}vel, valamint val\'{o}s bajnoki esem\'{e}nyadatb\'{a}zisok (pl. StatsBomb, Wyscout) k\"{o}zvetlen integr\'{a}l\'{a}s\'{a}val.
+
+\begin{thebibliography}{00}
+\bibitem{b1} D. Sumpter, \textit{Soccermatics: Mathematical Adventures in the Beautiful Game}. London, UK: Bloomsbury Sigma, 2016.
+\bibitem{b2} S. Larkin, ``Optimal team selection in fantasy football using integer linear programming and metaheuristics,'' \textit{J. Sports Analytics}, vol. 8, no. 2, pp. 115--128, 2022.
+\bibitem{b3} H. Kellerer, U. Pferschy, and D. Pisinger, \textit{Knapsack Problems}. Berlin, Germany: Springer, 2004.
+\bibitem{b4} J. H. Holland, \textit{Adaptation in Natural and Artificial Systems}. Ann Arbor, MI, USA: Univ. Michigan Press, 1975.
+\bibitem{b5} D. E. Goldberg, \textit{Genetic Algorithms in Search, Optimization, and Machine Learning}. Reading, MA, USA: Addison-Wesley, 1989.
+\bibitem{b6} C. A. Coello Coello, ``Theoretical and numerical constraint-handling techniques used with evolutionary algorithms: A survey of the state of the art,'' \textit{Comput. Methods Appl. Mech. Eng.}, vol. 191, no. 11--12, pp. 1245--1287, Jan. 2002.
+\end{thebibliography}
+
+\end{document}
