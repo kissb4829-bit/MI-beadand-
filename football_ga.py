@@ -4,9 +4,6 @@
 Sportanalitikai keret-optimalizálás Genetikus Algoritmussal (1-4-4-2 formáció)
 Szerző: Kiss Balázs (Neptun: GH044N)
 Intézmény: Miskolci Egyetem, Gazdaságtudományi Kar
-Megjegyzés: A genetikus algoritmus minden komponense (inicializálás, fitnesz-kiértékelés,
-versenyszelekció, pozícióőrző keresztezés, génmutáció, elitizmus) külső GA-könyvtár
-használata nélkül, tiszta Python nyelven került implementálásra.
 """
 
 import random
@@ -167,11 +164,9 @@ class FootballSquadGA:
             best_fitness_hist.append(max(fitnesses))
             avg_fitness_hist.append(float(np.mean(fitnesses)))
 
-            # Elitizmus
             sorted_indices = sorted(range(len(population)), key=lambda i: fitnesses[i], reverse=True)
             next_pop = [list(population[i]) for i in sorted_indices[:self.elitism]]
 
-            # Új generáció létrehozása
             while len(next_pop) < self.pop_size:
                 p1 = self.tournament_selection(population, fitnesses)
                 p2 = self.tournament_selection(population, fitnesses)
@@ -235,8 +230,7 @@ def main():
     best_overall = max(results_summary, key=lambda r: r['rep_res']['best_perf'])
     best_squad = [players[i] for i in best_overall['rep_res']['best_individual']]
 
-    print("
-=== LEGJOBB MEGTALÁLT KEZDŐCSAPAT (1-4-4-2) ===")
+    print("\n=== LEGJOBB MEGTALÁLT KEZDŐCSAPAT (1-4-4-2) ===")
     for p in best_squad:
         print(f"{p['pos']:3s} | {p['name']:18s} | Költség: {p['cost']:5.2f}M EUR | xPerf: {p['perf']:5.2f} pont")
     print(f"Összesített költség: {sum(p['cost'] for p in best_squad):.2f}M / {budget_max:.2f}M EUR")
